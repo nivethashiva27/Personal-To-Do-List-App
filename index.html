@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Personal To-Do List</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to right, #6a11cb, #2575fc);
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .container {
+      background: #fff;
+      padding: 20px;
+      border-radius: 12px;
+      width: 350px;
+      box-shadow: 0px 4px 10px rgba(0,0,0,0.2);
+    }
+    h2 {
+      text-align: center;
+      color: #333;
+    }
+    input, select, button {
+      width: 100%;
+      padding: 10px;
+      margin: 6px 0;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    button {
+      background: #2575fc;
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    button:hover {
+      background: #1a5ed6;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+      margin-top: 15px;
+    }
+    li {
+      background: #f4f4f4;
+      margin: 8px 0;
+      padding: 10px;
+      border-radius: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .task-text {
+      flex: 1;
+    }
+    .priority {
+      font-size: 12px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-left: 8px;
+      color: #fff;
+    }
+    .high { background: #e74c3c; }
+    .medium { background: #f39c12; }
+    .low { background: #2ecc71; }
+    .btns button {
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      margin-left: 8px;
+      color: #2575fc;
+    }
+    .btns button:hover {
+      color: #e74c3c;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>My To-Do List</h2>
+    <input type="text" id="taskInput" placeholder="Enter task..." />
+    <select id="priority">
+      <option value="low">Low Priority</option>
+      <option value="medium">Medium Priority</option>
+      <option value="high">High Priority</option>
+    </select>
+    <button id="addBtn">Add Task</button>
+
+    <ul id="taskList"></ul>
+  </div>
+
+  <script>
+    const taskInput = document.getElementById("taskInput");
+    const prioritySelect = document.getElementById("priority");
+    const addBtn = document.getElementById("addBtn");
+    const taskList = document.getElementById("taskList");
+
+    let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+    // Load tasks on startup
+    window.onload = () => {
+      renderTasks();
+    };
+
+    // Add or Update Task
+    addBtn.addEventListener("click", () => {
+      let taskText = taskInput.value.trim();
+      let priority = prioritySelect.value;
+      if (!taskText) return;
+
+      let editingIndex = sessionStorage.getItem("editingIndex");
+      if (editingIndex !== null) {
+        tasks[editingIndex] = { text: taskText, priority: priority };
+        sessionStorage.removeItem("editingIndex");
+        addBtn.textContent = "Add Task";
+      } else {
+        tasks.push({ text: taskText, priority: priority });
+      }
+
+      taskInput.value = "";
+      saveTasks();
+      renderTasks();
+    });
+
+    // Save to localStorage
+    function saveTasks() {
+      localStorage.setItem("tasks", JSON.stringify(tasks));
+    }
+
+    // Render tasks
+    function renderTasks() {
+      taskList.innerHTML = "";
+      tasks.forEach((task, index) => {
+        let li = document.createElement("li");
+
+        let span = document.createElement("span");
+        span.className = "task-text";
+        span.textContent = task.text;
+
+        let priorityBadge = document.createElement("span");
+        priorityBadge.className = `priority ${task.priority}`;
+        priorityBadge.textContent = task.priority;
+
+        span.appendChild(priorityBadge);
+
+        let btnDiv = document.createElement("div");
+        btnDiv.className = "btns";
+
+        let editBtn = document.createElement("button");
+        editBtn.textContent = "✏️";
+        editBtn.onclick = () => editTask(index);
+
+        let delBtn = document.createElement("button");
+        delBtn.textContent = "🗑️";
+        delBtn.onclick = () => deleteTask(index);
+
+        btnDiv.appendChild(editBtn);
+        btnDiv.appendChild(delBtn);
+
+        li.appendChild(span);
+        li.appendChild(btnDiv);
+
+        taskList.appendChild(li);
+      });
+    }
+
+    // Edit Task
+    function editTask(index) {
+      taskInput.value = tasks[index].text;
+      prioritySelect.value = tasks[index].priority;
+      addBtn.textContent = "Update Task";
+      sessionStorage.setItem("editingIndex", index);
+    }
+
+    // Delete Task
+    function deleteTask(index) {
+      tasks.splice(index, 1);
+      saveTasks();
+      renderTasks();
+    }
+  </script>
+</body>
+</html>
